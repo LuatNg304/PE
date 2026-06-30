@@ -1,0 +1,111 @@
+<div class="container mt-4">
+    <!-- Success/Error alert notifications -->
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+    <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill"></i> <%= success %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    <% } %>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>List of Foods</h2>
+        <!-- Button trigger modal -->
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFoodModal">
+            Add Food
+        </button>
+    </div>
+
+    <!-- Food Cards Grid -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <% foods.forEach(function(food) { %>
+            <div class="col">
+                <div class="card h-100">
+                    <img src="<%= food.imageUrl %>" class="card-img-top" alt="<%= food.foodName %>" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title"><%= food.foodName %></h5>
+                        <p class="card-text text-muted small"><%= food.foodDescription %></p>
+                        <ul class="list-group list-group-flush mb-3">
+                            <li class="list-group-item"><strong>Nation:</strong> <%= food.nation ? food.nation.nationName : 'Unknown' %></li>
+                            <li class="list-group-item"><strong>Calories:</strong> <%= food.calories %> kcal</li>
+                            <li class="list-group-item">
+                                <strong>Rating:</strong> 
+                                <span class="text-warning font-monospace" style="font-weight: bold; letter-spacing: 2px;">
+                                    <%= '*'.repeat(food.rating) %>
+                                </span>
+                            </li>
+                            <li class="list-group-item"><strong>Vegetarian:</strong> <%= food.isVegetarian ? 'Yes' : 'No' %></li>
+                        </ul>
+                        <div class="d-flex justify-content-between">
+                            <a href="/page/foods/<%= food._id %>" class="btn btn-warning">Edit</a>
+                            
+                            <!-- Delete form to perform POST/DELETE action safely -->
+                            <form action="/page/foods/<%= food._id %>" method="POST" onsubmit="return confirm('Are you sure you want to delete <%= food.foodName %>?');">
+                                <input type="hidden" name="action" value="delete">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+
+    <!-- Add Food Modal -->
+    <div class="modal fade" id="addFoodModal" tabindex="-1" aria-labelledby="addFoodModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form action="/page/foods" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addFoodModalLabel">Add New Food</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="foodName" class="form-label">Food Name</label>
+                            <input type="text" class="form-control" id="foodName" name="foodName" required pattern="[a-zA-Z\s]+" title="Food name must only include letters and spaces">
+                        </div>
+                        <div class="mb-3">
+                            <label for="foodDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="foodDescription" name="foodDescription" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="imageUrl" class="form-label">Image URL</label>
+                            <input type="url" class="form-control" id="imageUrl" name="imageUrl" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="calories" class="form-label">Calories</label>
+                            <input type="number" class="form-control" id="calories" name="calories" min="700" max="1500" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating (1-5)</label>
+                            <input type="number" class="form-control" id="rating" name="rating" min="1" max="5" required>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="isVegetarian" name="isVegetarian">
+                            <label class="form-check-label" for="isVegetarian">Vegetarian</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nation" class="form-label">Nation</label>
+                            <select class="form-select" id="nation" name="nation" required>
+                                <option value="">Select Nation</option>
+                                <% nations.forEach(function(nation) { %>
+                                    <option value="<%= nation._id %>"><%= nation.nationName %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Add Food</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

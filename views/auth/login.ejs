@@ -1,97 +1,48 @@
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="text-center">Login</h3>
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center mb-0"><i class="bi bi-box-arrow-in-right"></i> Login</h3>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <!-- Display error message if any -->
-                <% if (error) { %>
+                <% if (typeof error !== 'undefined' && error) { %>
                     <div class="alert alert-danger" role="alert">
-                        <%= error %>
+                        <i class="bi bi-exclamation-triangle-fill"></i> <%= error %>
                     </div>
                 <% } %>
                 
                 <!-- Display success message if any -->
-                <% if (success) { %>
+                <% if (typeof success !== 'undefined' && success) { %>
                     <div class="alert alert-success" role="alert">
-                        <%= success %>
+                        <i class="bi bi-check-circle-fill"></i> <%= success %>
                     </div>
                 <% } %>
 
-                <!-- CÁCH 1: Form submission truyền thống -->
                 <form action="/auth/login" method="POST">
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email address</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
+                        <label for="name" class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="Enter username">
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
+                        <label for="key" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" class="form-control" id="key" name="key" required placeholder="Enter password">
+                        </div>
                     </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">Login</button>
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-block">Login</button>
                     </div>
                 </form>
-
-                <!-- CÁCH 2: Nếu muốn dùng fetch (uncomment phần này và comment phần trên) -->
-                <!--
-                <form id="loginForm">
-                    <div class="mb-3">
-                        <label for="email2" class="form-label">Email address</label>
-                        <input type="email" class="form-control" id="email2" name="email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="password2" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password2" name="password" required>
-                    </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary">Login</button>
-                    </div>
-                </form>
-                -->
 
                 <div class="text-center mt-3">
-                    <p>Don't have an account? <a href="/auth/register">Register here</a></p>
+                    <p class="mb-0">Don't have an account? <a href="/auth/register">Register here</a></p>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-<!-- Script cho cách 2 (fetch) - comment lại nếu dùng cách 1 -->
-<!--
-<script>
-document.getElementById('loginForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(this);
-    const data = {
-        email: formData.get('email'),
-        password: formData.get('password')
-    };
-    
-    try {
-        const response = await fetch('/auth/api/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(data)
-        });
-        
-        const result = await response.json();
-        
-        if (response.ok) {
-            localStorage.setItem('token', result.token);
-            alert('Login successful!');
-            window.location.href = '/';
-        } else {
-            alert('Error: ' + result.message);
-        }
-    } catch (error) {
-        alert('An error occurred: ' + error.message);
-    }
-});
-</script>
--->

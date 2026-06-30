@@ -9,15 +9,16 @@ const cors = require("cors");
 require("dotenv").config();
 
 var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
 const authRouter = require('./routes/auth.route');
-
+const nationsApiRouter = require('./routes/api/nations');
+const foodsApiRouter = require('./routes/api/foods');
 
 const connectDB = require('./config/db');
+const { checkUser } = require("./middlewares/auth");
 
 var app = express();
 
-connectDB()
+connectDB();
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -33,9 +34,30 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.use(session({
+  secret: process.env.JWT_SECRET || 'secret',
+  resave: false,
+  saveUninitialized: true
+}));
+
+// Session-based flash messages helper
+app.use((req, res, next) => {
+  res.locals.error = req.session.error || null;
+  res.locals.success = req.session.success || null;
+  req.session.error = null;
+  req.session.success = null;
+  next();
+});
+
+// Set global user details from cookie token
+app.use(checkUser);
+
 app.use('/', indexRouter);
-app.use('/users', usersRouter);
 app.use('/auth', authRouter);
+
+// API routes
+app.use('/api/v1/nations', nationsApiRouter);
+app.use('/api/v1/foods', foodsApiRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
